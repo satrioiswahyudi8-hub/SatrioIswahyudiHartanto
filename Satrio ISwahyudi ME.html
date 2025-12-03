@@ -1,0 +1,638 @@
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Newton-Raphson - President University</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 900px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            margin-right: 20px;
+        }
+        
+        /* CARA 1: Logo dengan gambar */
+        .logo-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 3px solid white;
+        }
+        
+        /* CARA 2: Logo dengan teks */
+        .logo-text {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .title-container {
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+            background-color: white;
+        }
+        
+        button {
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: linear-gradient(to right, #1d4ed8, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            margin-top: 25px;
+            background-color: rgba(30, 64, 175, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .results h2 {
+            margin-bottom: 15px;
+            font-size: 22px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+        }
+        
+        .result-item {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .chart-container {
+            margin-top: 25px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .iteration-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: rgba(30, 64, 175, 0.7);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .iteration-table th, .iteration-table td {
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .iteration-table th {
+            background-color: rgba(59, 130, 246, 0.8);
+            font-weight: 600;
+        }
+        
+        .iteration-table tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .info-box {
+            background-color: rgba(59, 130, 246, 0.3);
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .info-box h3 {
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+        
+        .logo-instructions {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .input-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo-container {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-container">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAJQAuAMBEQACEQEDEQH/xAAbAAEAAgMBAQAAAAAAAAAAAAAABQYCAwcEAf/EAEkQAAEDAwEEBQcGCwYHAAAAAAEAAgMEBREGBxIhMRNBUWGRFCIycYGhshVSYpKxwRYjNUJDZHJzosLRFyQ2U3SCJSYzg5Ph8P/EABoBAQADAQEBAAAAAAAAAAAAAAABAwQCBQb/xAA5EQACAQMABQkGBQQDAAAAAAAAAQIDBBEFEiExURMUMjNBYXGBsSIjkaHR4RU0QsHwBhYkUlNy8f/aAAwDAQACEQMRAD8A7igCAIAgCAIAgCAZCA+ZQGLpWM9J7W+s4UZJw2YeUwf50X1wmUNV8DNsjH+g5rvUcplBpoyypIPuUAyEAQBAEAQBAEAQBAEAQBAEBpqaqnpYzJUzRxMHEukdgeJRtLedRhKb1YrLKrctodhpHFkEslY8cMQN80n9o4B9mVRK4prdtPVo6DvKiy1hd/03/Ei3ax1JcuFk0+7dPJ8gLvtwPeq+WqS6MTV+F2VHbcVvJfx+h8Fu2h3Ih1RcIqFh5sa9oI+qD8SateW94HL6Io9CDl4/f6GQ2f3ao/KOpamXPUHPdj6zip5Cb3yJemreHVUEvh9Da3ZlTc5brVuPc1qnmy7WV/j1RdGnFGR2ZW/H5QrP4f6JzaPFj8frf6RMHbMoOcN3rGHva1ObLsZK0/P9VKLNZ0Fe6Y5t+pqhg+a58g+x2Pco5Ca3SOvxi1n1lun8PoYOotolt86Krhr2DkwvY4/xBv2qMV47tpPK6HrdKLh8f2z6GTdZaituBetPvwOb42lv9R71PLVI9KJy9FWdbqK68/4iTt20Ox1Tg2ofNSPP+awluf2m5A9uF3G5g95mraDvKe2KUl3fzJaaStpauMPpaiKZhGQ6NwcPcrk09x5U6c6bxNNHoUnIQBAEAQBAEAQBAfDyKA5xq6nbqDXdvs0jndBFFvSBp7ck+o4CyVY8pVUT6PR83aaPncx6TeEW+1aYs9rA8joIWvH6R433n1k5KvjShHcjx699c3HWTf7fAlw3A4YGOSsMhkOSAID4eSArtHq+21WrarTsbx5RCwEPz5r3gZcwd7RjPt7CrHSkqan2AsQ4hVg+oD4RkID4W5GDhARVx0zZ7mD5Zb4Xu6ntG44epwwQuJU4S3o1Ub65odXNlLtNDBpnaQ220u82lqqfLA85JyCefXxY7ms0FydfVW7B7dzWle6L5afSi/56o6Wth80EAQBAEAQBAEAQBAc70ePlLaDfrg7i2Deib9bd+yI+Ky0nrVZM+h0h7rRtClx2/v8AudEWo+eCAIAeAQFH2g6zNoY202dvT3qqwxjGcehDuRI7T1D2ngFooUdf2pbEgVGr2cXW12KG80dU+TUFPJ5RLG0578NPW4cSfncQtCuoSm4NeyQX3QWr4NU2rfIEVfB5tTB1g/OHcf8A0stai6UsdgRaVSSEAQBAc82g/wBy1Xp26N4bsojee4PH3PestfZOMj6HRPvbS4ovhn5fZHQ1qPnggCAIAgCAIAgCA11Eohgkld6MbC4+wZR7CYrWaRRdkcLvkyuq5PTnqPsA+8lZrXot957un5e+hTXZEvy0nghAEBUNomrm6ZtjWU5D7lV5bTR4zjtcR2DPLrOAr6FLlJbdyIZ4dnOjDawb1ew6a9VOXuMp3nQ73EjPzj1+AXVeupPUhuRJfMBZgcy15pyrsNzGr9MeZLCd+spwPNc3rdjsP5w9o5LZRqRnHkp+RBdtLX+l1JaIbhRnG95skZPGN45tP/3LCzVKbpy1WSTC4AQBAUTa5AX2GnnHOGoBB7MtI+8LNdL2Uz3f6fl/kyhxRdKObyilgmHKWNrx7RlaE8niTWrJrgb1JyEAQBAEAQBAEBFaom8n09cpc4xTv4nvGPvXFTZBmizhr3EI96IjZlD0OlKcnnJI9/vVdusU0btNz172XdhfItivPJCA1VE0cEMk0zwyONpc9x5ADiUBy3QtNJrPVdbqu4xuNJTP6Oiif29XD6Iwf2nHsW2v7mmqS8yDqwWIk+oDB7Q4Frm5BHEEcCo7cg5PTtGzvaEymYejsl3IDG/mxnOB9VxA9Tgt79/Sz2xB1vKwgIAgKrtKh6bSdV9B7H+DlRcL3bPU0LLVvYd/0JPSkvT6btsnbTtHgMfcrKTzBMyX0dW5qR72S67MwQBAEAQBAEAQFd19J0ekrj9Jgb4kKmu/ds9DRUda9prvM9DM6PSltHbFveJJXVJYgjnSbzeVH3kgL1azVS0vyjSipiOJIXTND2HGeLScjgQrtWWM4MJvdXUbBl1VA0d8gCjD4Ap+0+/UsGj61lJWQSTT7sO7HKCcOPHgD2K+2puVVZIZKbP6GK26StsERYXGISSFpz5zvOP2rivJyqNkoseVVkDKAZCAoO2a1x1+kXVGB0tHKJGuB47p81w8D7gtNnLFXD3Mhk9pjUVFX2G3VNTXU7aiSnaZGulaDvYweGe0FVVIOMnsJJltdSO9GqgPqkC4Sb7AaDerWKqKk+UKU1MpxHCJml7zz4Nzk8j4JqyxnAI/XDOk0ncx2Q73gQVTWWabN2jXi8p+Jr2fvL9I27tawtPsJSg/do70rHF5U8Sxq084IAgCAIAgCAICqbTX7mkqnvkjHi8Ki4eKbPV0LHN7Dz9CU0szd0za28v7rGfFoKspr2EZL15uaj736nNtqVjpanXVlNUCKe5BkE7mYzwcBkZ4ZwfcvStaklSljsMjJePYxptpyZ613+5g+xq459VwMEBtB2fWjTWnX3K2eUGZkrGHpHgjBOOxW29zOpUxIHvt2ye11lBS3O2XeupZqiBsm9usdgloPUGn3riV7JZUojBt/B/aBpodJa7027QM/QzZ3iP2XE+5y55W3qdKOAaxtaqfI/JvkR3yyJei6PpPxW9nGfnZz+b71PM1nOt7JJtGntoGpR0l2vTbTA/9FBnI/wBrSPe5RytvT6MckEVqvZpQWTT9XeKq7VlZWQMG4ZGtDXOJxg5Bd19qtpXUpzUUkkSe/SWzKyXjTdFX3A1IqKmPfduPAHM44Y7MLipd1IzcURgkX7GNNEk9NWj2xn+Vcc+rDBEbLbHS0+uL26maXU9u3oIHPwScuIycDnhvvVl1UlKlHPaEdI1W3f0zdR+qyfCV5tToM12LxdU33r1IvZk/f0jS90kg/iK4t+rRr02sXs/L0LWrjyggCAIAgCAIAgKftUP/AClJ+/i+JZ7nq2exoL87HwfoT+nR/wAAtn+ki+AK6HRR511+Yn4v1KNtob0ENirxw6Ct4nwP8pW202uUeKM7OjwvEkTJG8ngOHtWQki9WWr5b09XW5uOkmiPRk9Txxb7wuqc9SakCq7IL4K2xOs9TmOvtrix0T+DtzJwfYcg949S0XdPE9ZbmQjftN1LU2ulgtFm3jdridxm56UbM4JH0jyHZxPUubekpNznuQZEf2UwfgzuCY/Lo/G+UdId3pPmfs9/PPHuVnO3ymf08CSW2Z6oqrrS1FovGRdbedx5fzkbnGT3g8D28Cq7ikoNSjuZCIrazcJLrVW7SNrIfVVUzXz45Rj83Pvce5veFZax1U6suwk6Rb6WOhooKSAYjgjbG31AY+5ZG8tsGyeQRRPkdyY0uPsCgHOtjAM9NfK88fKa04Psz/Mtd3scY8EQi76iAOn7oP1SX4CsM+gzRafmIeK9SB2WHOk4v38vxFV2/Vno6dX+bLwXoXBXnjhAEAQBAEAQBAU/ap/hKT9/F8QWe56tnsaC/OrwfoT+nvyDbf8ASRfAFdDoo866/MVPF+pWtsNAa3Q9VI1uXUsjJ8fRB3XfwucfYtdpLVqrvM7JjQdx+VdIWusJBe6AMkx89vmu94KqrQ1KjRKJ7CrBzfW2k7lSXb8KNIFzLg05qIGjPS9pA68gYLevq4rVRrRa5OpuIKnpvU1HXbQX37VMzKPooS2GJzXObHIAG4yBwx5549bu5aalFxo6lPaDqB1xpRrd46gtpA6hOC7w5rDzer/qxk5VqHUscevnXfRrzLJUQthO9EQHzO83gDjOfxfZx9a3U6TdHVqbMAv+z/Rs9ollvF8l8pvNVxe5x3uhB5jPW49Z5cMBZK9ZT9mGyJJelnBX9fXH5K0hdKoODX9CY48/PeQ1vvIVtGGvUSIZGbIreaHQtE54w6qc+o/2ud5n8Aau7qWtVZJYdRfkC6f6SX4Csk+iy+0/MQ/7Igdlf+E4v38vxFVW3Vnpae/Oy8F6FwWg8YIAgCAIAgCAICp7Tmb+kqj6MsR/jCouOrZ6uhHi9j5+hL6Vdv6btR/VI/hCsp9BGO8WLmou9+p7q6mjraOalnAdFMx0bwRzBGCrE8PJmOcbKat9muN10hXPxPSzOkh3j6QwM+I3Xe1a7pa6jVXaQjpoIWMk+nkgON6OsdsrNe6qtF8pIql3TPngbKOLR0jiSPZKxehWqSVGE4bCMbS5jZrpIP3/AJNJ68GokI8N7Czc5q8Rgp+s7TbqXX+kbTZKSCmMczJ5WRNxkdK12T7IpFoozlyU5zeewhradhWA6Ph5IDmO1SqderratI0T8y1EzZJ908hg48G7zvYCtlqtSLqsHSaOnjpaWKnhaGxxMDGAdQAwFjbztB4NUO3dN3U/qkvwlcVOgzTZrNzTXevUh9l7d3SUJP500p/iKrt+rRu04830vL0LarzyAgCAIAgCAIAgK3tCbv6Rrzj0Wh3gQqa/Vs9HRDxe0/E36Ifv6VtZ7IAPAkLqltgivSKxd1PEnCMqwxFC2jaWq6qan1FYDuXihw7DRxla3J9pGTw6wSFpt6qiuTnuYJDRGtqLUtOIpMU1zj4TUzzgkjmW9o9461xWoOl4AtpPDkqQcy2jW6ssV9pNaWmPfMOGVkY628snuIOCergfVsoSU4OlLyBY/wAPbF+DJvnlHmAY8nyOl6T5m7nn7uvOOKp5vPX1MArmze3Vl8vlVrS7xbjp8so4z1NxjI7gOAPrPWrbiShFUo+ZB0zewFkJKrrfW9DpilMbSKi5SDENM08cnkXdg956ldRouo+4Ebs40vVU0tRqO/ZdeK/LsOHGJpwcdxOBw6gAF3cVVJKENyBfQMBZgQmtH7mlbo79XcPHgq6uyDNmjlm7p+KPLs7ZuaTovpbzvFxXNBYpou0u83syzK480IAgCAIAgCAICG1dF0umbkzn+IcfDiuKqzBo12M9S6py70eDZvL0uk6MDiGF7PBxXFDq0aNMR1b2fl6FoVx5h8IyUBTdVbPLXfZ3VtOXW+45z5RBwDz1FwHM9/NX0ridNY3oFfZHtP0+ehi8nvVMD5j3Pa54HfvFrvi9aufNZ7/ZI2n2ove0mtjNPFpqCMP81xka0jB5+k8BQqdtHbrAgP7J9QCi8q6a3mr3t4UeTu47N7GPZjHerueU+ils4gnaa+bSaNggl03A/c81vRxtAwOXovIVLpWreVIGx0O0/UAMUr6ax07ub2ubvkd26XH3tPeidtDvJJ7S2z212OcV1U59wuPPyifjuntaD1954qqpcSmsLYgXEDCoB9QFa2hS9HpKvzw3w1o+sFTcbKbPR0RHWvYHp0VF0WlrY08+gB8V1R2QRVpF613UfeycVhjCAIAgCAIAgCA89wg8ooKmH/MiczxBCiSysHdOWrNPgynbJJ+k07LF1xVByOzIB+9Z7XoHtf1BDF0pcUi8E4Wk8IgrjeqijmrR0UL20wiLW7x35d8kYbw9LhwHWVw5YZpp0YzUdu/PlgxivkzrmaMtge4VToXMY477WBodvkdnED2hNbbgOglT189mfnuN0N1lfPNA59KySOp6FrC87zhw449qJ5ycSpqKT4rIprs6qqaqBjoWzU+/vU8mRIMOw12Otrhk5HdzTWW4mVBxSb3Pt7P/AE10l1rKn5NxFADWUpnPnHzSN3hy4+kmtuOp0Yx19vRePUxnvs8ImjkhiZUU9TDFKHOO4WSOADweziefW0o5Ext1LDzsab81k3z3GqbTyS0scFYWPa0Mhk9LtA6s8sdXHqUt4K4Qi5JTeM9xky5yVccUtu6KRksbnDfJaWkFoIPYRk5B5YRPO4h0+TbVTZgyo6+rqaiRnQxBkNQYpSHnOAzOQMdpARSyJwjFLbvWSUC6KimbVZui0xuZ4yVDAPZx+5Z7l+we1oCGteZ4JlmssPk9poocYLIGNP1QrorCSPKry16spcWe5dFQQBAEAQBAEAQHwoDnuzX+537UNsPARz7zR3Bzm/ZurLb+zOUT6HTPvLehX4rHyX3OhOWo+eIlkcEd1qKt87HOf0cW50foEZxxzzO/9i5UduSx1G4KHDPzPJ5DGJ3yMrw2bysyxv6LgHEBrmHjxBwPb7E1TvnD1dXGzGPv4mxgZDHVltwhDZJXSveIT5nUTnOB6J49yKGM95w5qWNm7YfXUzHVMTp61j5Yt8Qu6HDvOB4Eg+cMdQxyz1I45J5XCaS3mmKmipBby24x/wB0gdAwmLIeODTnB55aB60UNq7juVfW1tnSeTOS2wyxvc2tJnmqYp5JSzO8WbrmtA6m4A9hPHPFQ4BXDWNmxJr45yb5iXOdKa+JoaBJ/wBA7uG8z6XHmOOepdFSkl2H2OnpILs+tiqNzpGObJEPRe7LRvDv4AHHaMoo4eSXVcoKDW704G20xiKWrxUsmM0plLWs3dwnzccz83xyojHAnU10lw2Emuis59tWPlBs1tB41FVy8GfzrJdfpR9BoL2OWq8I/f8AY6AAAAAOS1nz59QBAEAQBAEAQBAEBz2lHybtYnHJtdAfVktB+1nvWVezXfefQTfLaHT/ANH9fr8joGeWFqPnzwvtjHySPEjhvytlOAOJG6R7PNCZBg60RujewyyHfcXOIwCSTnOe48R2IBHaI4i50cjgSMDgOHFxwPrFS2DY21xRiMQvfGyOQvY0cmktLcDsADjgdSgGsWiITNla94LH77AMYaTjOPXxz6ypBmbXE6lhp3Z3Inbze0HPUer2KMgxfZ4nwthc93RshdDGMDzWkAfYEyD660wkxkudmJxdGfmkuDj7wgM6agbTzukY92Xu3nA4w4nJ+0qQe3IUA59qMG4bTbNSgb0dLGJXdxy538rFlqe1Wij37N8loqtU7ZPHp9WdCWo8AIAgCAIAgCAIAgB5IClaz0/da260V1sRiFVTNIIe7BPHIIyMHr5rPWpzctaJ7Gjb23p0Z0LjOJEc3VOrrZwu9hMjRzkjYceLS4LjlaselE1PR2jq3U1sPg/vg9dNtMtoO7X0NXTO9Qd/QrpXUe1YKpaAuMZpyUiWptd6bqAMXERnsmjez3kYXar032mSeh72G+n8MP8AclKa+2mq401yo5R9Cdp+9Wa8eJkna14dKDXkettTA70ZoyO54U5RU4yW9GRniH6Rn1gmURqvgYOq6dgy+eJvreEyuJKhJ7keKo1FZaXhUXWijPY6doP2rl1ILey+Fnc1OjTb8iMqdfabg4CvMruyKJ7vfjHvXDr012muGhr6f6MeLRFVG0ygdkUFBV1Dhy5D7MrjnUexGqP9P18ZqSUTzO1Tq+4gi02B0YPJ8jCR4uLQo5WrLcjv8O0dR62tnw+2T2aVsN6bqGW96hMPTvi3GhrwXdXMDgOA6iuqcJ6+tIpv7y1dsra1zjOS8rQeIEAQBAEAQBAEAQBAfN0IBuhCMHmqLfR1QIqaWGXPPfYCocU96LIVZweYtoiKnROnKjO9a4Y88+hJj+EhVuhTfYbYaUvIbqj89vqRlRsz0/L6HlkX7M298QK4drTNUNPXkeD8vpg8h2W2tp/E3CuZ/wCP7mhRzWPFlv8AcNx+qEfn9R/ZhQnndK7wZ/ROax4sj+4av/HH5/U+t2WWcnemrq55/wC2P5E5rHiyf7iuf0wivj9T3U+zbT0Q89lVL+1OW/DhSrWnwKZaevZbml5fXJJU2jdO0+DHaqdxH50gLz4uyrFRprsMk9J3k99R+noS0FFS04Agp4o8ctxgC7SS3GOU5TeZPJvwFJyfN0IDJAEAQBAEAQBAEAQBAEAQBAEAQDCAIAgCAIAgCAIAgCAIAgCA/9k=" alt="President University Logo" class="logo-image" id="logoImage">
+            
+        </div>
+        <div class="title-container">
+            <h1>Kalkulator Akar Persamaan Nonlinier</h1>
+            <p class="subtitle">Metode Newton-Raphson - Satrio Iswahyudi Hartanto</p>
+        </div>
+    </div>
+    
+    <div class="container">            
+        <div class="info-box">
+            <h3>Metode Newton-Raphson</h3>
+            <p>Metode Newton-Raphson adalah teknik iteratif untuk menemukan akar persamaan nonlinier. Metode ini menggunakan pendekatan linear dengan memanfaatkan turunan fungsi untuk konvergensi yang cepat.</p>
+            <p>Rumus iterasi: x<sub>n+1</sub> = x<sub>n</sub> - f(x<sub>n</sub>)/f'(x<sub>n</sub>)</p>
+        </div>
+        
+        <div class="input-section">
+            <div>
+                <div class="input-group">
+                    <label for="function">Fungsi f(x):</label>
+                    <select id="function">
+                        <option value="x^2 - 4">x² - 4</option>
+                        <option value="x^3 - 2*x - 5">x³ - 2x - 5</option>
+                        <option value="Math.cos(x) - x">cos(x) - x</option>
+                        <option value="Math.exp(x) - 3*x">eˣ - 3x</option>
+                        <option value="Math.sin(x) - 0.5">sin(x) - 0.5</option>
+                        <option value="custom">Fungsi Kustom</option>
+                    </select>
+                </div>
+                
+                <div class="input-group" id="custom-function-container" style="display: none;">
+                    <label for="custom-function">Fungsi Kustom f(x):</label>
+                    <input type="text" id="custom-function" placeholder="misal: x^3 + 2*x - 1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="derivative">Turunan f'(x) (opsional):</label>
+                    <input type="text" id="derivative" placeholder="misal: 3*x^2 + 2">
+                    <small style="color: rgba(255,255,255,0.8);">Biarkan kosong untuk menghitung turunan secara numerik</small>
+                </div>
+            </div>
+            
+            <div>
+                <div class="input-group">
+                    <label for="initialGuess">Tebakan Awal (x₀):</label>
+                    <input type="number" id="initialGuess" value="1" step="any">
+                </div>
+                
+                <div class="input-group">
+                    <label for="tolerance">Toleransi:</label>
+                    <input type="number" id="tolerance" value="0.0001" step="any">
+                </div>
+                
+                <div class="input-group">
+                    <label for="maxIterations">Iterasi Maksimum:</label>
+                    <input type="number" id="maxIterations" value="20" min="1">
+                </div>
+                
+                <button id="calculateBtn">Hitung Akar</button>
+            </div>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>Hasil Perhitungan</h2>
+            <div class="result-item" id="rootResult"></div>
+            <div class="result-item" id="functionValue"></div>
+            <div class="result-item" id="iterations"></div>
+            
+            <table class="iteration-table" id="iterationTable">
+                <thead>
+                    <tr>
+                        <th>Iterasi</th>
+                        <th>x</th>
+                        <th>f(x)</th>
+                        <th>f'(x)</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody id="iterationTableBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="graphCanvas"></canvas>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('function').addEventListener('change', function() {
+            const customContainer = document.getElementById('custom-function-container');
+            if (this.value === 'custom') {
+                customContainer.style.display = 'block';
+            } else {
+                customContainer.style.display = 'none';
+            }
+        });
+
+        document.getElementById('calculateBtn').addEventListener('click', calculateRoot);
+
+        function calculateRoot() {
+            // Ambil nilai input
+            const functionType = document.getElementById('function').value;
+            let functionStr;
+            
+            if (functionType === 'custom') {
+                functionStr = document.getElementById('custom-function').value;
+            } else {
+                functionStr = functionType;
+            }
+            
+            const derivativeStr = document.getElementById('derivative').value;
+            const initialGuess = parseFloat(document.getElementById('initialGuess').value);
+            const tolerance = parseFloat(document.getElementById('tolerance').value);
+            const maxIterations = parseInt(document.getElementById('maxIterations').value);
+            
+            // Validasi input
+            if (!functionStr) {
+                alert('Masukkan fungsi f(x)');
+                return;
+            }
+            
+            if (isNaN(initialGuess)) {
+                alert('Masukkan tebakan awal yang valid');
+                return;
+            }
+            
+            // Definisikan fungsi dan turunannya
+            const f = createFunction(functionStr);
+            let fPrime;
+            
+            if (derivativeStr) {
+                fPrime = createFunction(derivativeStr);
+            } else {
+                // Jika turunan tidak diberikan, gunakan turunan numerik
+                fPrime = function(x) {
+                    const h = 1e-7;
+                    return (f(x + h) - f(x - h)) / (2 * h);
+                };
+            }
+            
+            // Inisialisasi variabel
+            let x = initialGuess;
+            let iterations = 0;
+            let error = 1;
+            const iterationData = [];
+            
+            // Tampilkan tabel iterasi
+            const tableBody = document.getElementById('iterationTableBody');
+            tableBody.innerHTML = '';
+            
+            // Iterasi Newton-Raphson
+            while (error > tolerance && iterations < maxIterations) {
+                const fx = f(x);
+                const fpx = fPrime(x);
+                
+                // Hindari pembagian dengan nol
+                if (Math.abs(fpx) < 1e-10) {
+                    alert('Turunan mendekati nol. Metode tidak konvergen.');
+                    return;
+                }
+                
+                const xNew = x - fx / fpx;
+                error = Math.abs(xNew - x);
+                
+                // Simpan data iterasi
+                iterationData.push({
+                    iteration: iterations,
+                    x: x,
+                    fx: fx,
+                    fpx: fpx,
+                    error: error
+                });
+                
+                // Tambahkan baris ke tabel
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${iterations}</td>
+                    <td>${x.toFixed(6)}</td>
+                    <td>${fx.toFixed(6)}</td>
+                    <td>${fpx.toFixed(6)}</td>
+                    <td>${error.toFixed(6)}</td>
+                `;
+                tableBody.appendChild(row);
+                
+                x = xNew;
+                iterations++;
+            }
+            
+            // Tampilkan hasil akhir
+            iterationData.push({
+                iteration: iterations,
+                x: x,
+                fx: f(x),
+                fpx: fPrime(x),
+                error: error
+            });
+            
+            const finalRow = document.createElement('tr');
+            finalRow.innerHTML = `
+                <td>${iterations}</td>
+                <td>${x.toFixed(6)}</td>
+                <td>${f(x).toFixed(6)}</td>
+                <td>${fPrime(x).toFixed(6)}</td>
+                <td>${error.toFixed(6)}</td>
+            `;
+            tableBody.appendChild(finalRow);
+            
+            // Tampilkan hasil
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('rootResult').textContent = `Akar yang ditemukan: x ≈ ${x.toFixed(6)}`;
+            document.getElementById('functionValue').textContent = `Nilai fungsi di akar: f(${x.toFixed(6)}) = ${f(x).toFixed(6)}`;
+            document.getElementById('iterations').textContent = `Jumlah iterasi: ${iterations}`;
+            
+            // Gambar grafik
+            drawGraph(f, iterationData, x);
+        }
+        
+        function createFunction(str) {
+            // Mengubah string fungsi menjadi fungsi JavaScript
+            return function(x) {
+                // Ganti '^' dengan '**' untuk eksponensial
+                const processedStr = str.replace(/\^/g, '**');
+                // Evaluasi fungsi dengan nilai x
+                return eval(processedStr);
+            };
+        }
+        
+        function drawGraph(f, iterationData, root) {
+            const canvas = document.getElementById('graphCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Tentukan rentang x untuk grafik
+            let xMin = Infinity;
+            let xMax = -Infinity;
+            
+            iterationData.forEach(data => {
+                xMin = Math.min(xMin, data.x);
+                xMax = Math.max(xMax, data.x);
+            });
+            
+            // Tambahkan margin
+            const margin = 0.5;
+            xMin -= margin;
+            xMax += margin;
+            
+            // Hitung nilai fungsi untuk rentang x
+            const step = (xMax - xMin) / 100;
+            const xValues = [];
+            const yValues = [];
+            
+            for (let x = xMin; x <= xMax; x += step) {
+                xValues.push(x);
+                yValues.push(f(x));
+            }
+            
+            // Buat grafik menggunakan Chart.js
+            if (window.myChart) {
+                window.myChart.destroy();
+            }
+            
+            window.myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: xValues,
+                    datasets: [
+                        {
+                            label: 'f(x)',
+                            data: yValues,
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Iterasi Newton-Raphson',
+                            data: iterationData.map(data => ({
+                                x: data.x,
+                                y: f(data.x)
+                            })),
+                            type: 'scatter',
+                            backgroundColor: 'rgba(239, 68, 68, 1)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            pointRadius: 6,
+                            showLine: false
+                        },
+                        {
+                            label: 'Akar',
+                            data: [{
+                                x: root,
+                                y: f(root)
+                            }],
+                            type: 'scatter',
+                            backgroundColor: 'rgba(34, 197, 94, 1)',
+                            borderColor: 'rgba(34, 197, 94, 1)',
+                            pointRadius: 8,
+                            showLine: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Grafik Fungsi dan Iterasi Newton-Raphson',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += `(${context.parsed.x.toFixed(4)}, ${context.parsed.y.toFixed(4)})`;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: 'x'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'f(x)'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fungsi untuk mengganti logo dengan gambar
+        function changeLogoToImage(imageUrl) {
+            const logoImage = document.getElementById('logoImage');
+            const logoText = document.getElementById('logoText');
+            
+            if (logoText) logoText.style.display = 'none';
+            if (logoImage) {
+                logoImage.style.display = 'block';
+                logoImage.src = imageUrl;
+            }
+        }
+
+        // Fungsi untuk mengganti logo dengan teks
+        function changeLogoToText(text, backgroundColor = '#dc2626') {
+            const logoImage = document.getElementById('logoImage');
+            const logoText = document.getElementById('logoText');
+            
+            if (logoImage) logoImage.style.display = 'none';
+            if (logoText) {
+                logoText.style.display = 'flex';
+                logoText.textContent = text;
+                logoText.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${darkenColor(backgroundColor, 20)} 100%)`;
+            }
+        }
+
+        // Fungsi helper untuk menggelapkan warna
+        function darkenColor(color, percent) {
+            // Implementasi sederhana untuk menggelapkan warna
+            return color; // Dalam implementasi nyata, ini akan menggelapkan warna
+        }
+
+        // Contoh penggunaan:
+        // changeLogoToImage('https://president.ac.id/wp-content/uploads/2020/10/logo-president-university.png');
+        // changeLogoToText('PRESUNIV', '#1e3a8a');
+    </script>
+</body>
+</html>
